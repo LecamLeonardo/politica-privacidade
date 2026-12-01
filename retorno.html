@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Autorização recebida</title>
+<style>
+  :root { --fundo: #f7f7f5; --texto: #1d1d1b; --suave: #5c5c58; --caixa: #ffffff; --borda: #d9d9d4; --erro: #a12a1f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #161615; --texto: #ececea; --suave: #a3a39e; --caixa: #22221f; --borda: #3a3a36; --erro: #ff8a7a; }
+  }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 12px; }
+  p { color: var(--suave); }
+  pre { background: var(--caixa); border: 1px solid var(--borda); border-radius: 8px; padding: 14px; white-space: pre-wrap;
+        word-break: break-all; font: 15px/1.4 ui-monospace, Consolas, monospace; color: var(--texto); }
+  button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--borda); background: var(--caixa);
+           color: var(--texto); cursor: pointer; }
+  .erro { color: var(--erro); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titulo">Autorização recebida</h1>
+  <p id="instrucao">Copie a linha abaixo e mande para o bot da equipe no Telegram. Ela vale uma vez só, por pouco tempo.</p>
+  <pre id="comando">(carregando)</pre>
+  <button id="copiar" type="button">Copiar</button>
+  <p>Esta página não envia nada para lugar nenhum: ela só mostra o que a rede social colocou no endereço.
+     Depois de mandar ao bot, pode fechar.</p>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var code = (q.get("code") || "").split("#")[0].trim();
+    var state = (q.get("state") || "").trim();
+    var erro = q.get("error_description") || q.get("error_reason") || q.get("error");
+    var pre = document.getElementById("comando");
+    if (erro || !code || !state) {
+      document.getElementById("titulo").textContent = "A autorização não foi concluída";
+      document.getElementById("instrucao").className = "erro";
+      document.getElementById("instrucao").textContent = erro
+        ? "A rede social respondeu com um erro: " + erro
+        : "Faltou o código ou o state no endereço. Mande /autorizar de novo no bot.";
+      pre.textContent = "-";
+      document.getElementById("copiar").hidden = true;
+      return;
+    }
+    pre.textContent = "/codigo " + code + " " + state;
+    // tira o código do histórico do navegador
+    if (window.history && window.history.replaceState) { window.history.replaceState(null, "", window.location.pathname); }
+    document.getElementById("copiar").addEventListener("click", function () {
+      if (navigator.clipboard) { navigator.clipboard.writeText(pre.textContent); }
+      this.textContent = "Copiado";
+    });
+  })();
+</script>
+</body>
+</html>
